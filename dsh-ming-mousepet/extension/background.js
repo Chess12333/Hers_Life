@@ -1,8 +1,8 @@
 // 发请求 + 右键菜单。service worker 的 fetch 不受页面 CORS 限制。
 //
 // 两条入口：
-//  ① 右键「溟：指一段」→ 页面进入指认模式，光标指到哪块就高亮哪块，点一下交出去。
-//  ② 选中一段字 → 右键「交给溟：看这段」/ Ctrl+Alt+S（兜底）。
+//  ① 右键「助手：指一段」→ 页面进入指认模式，光标指到哪块就高亮哪块，点一下交出去。
+//  ② 选中一段字 → 右键「交给助手：看这段」/ Ctrl+Alt+S（兜底）。
 //
 // 2026-11-17（I 并进桌宠）：
 //   · 目标从 sidecar 的 47322（POST 就覆盖、没配对、没请求身份）换成桌宠插件自己的口：
@@ -92,12 +92,12 @@ function makeMenu() {
     chrome.contextMenus.removeAll(() => {
       chrome.contextMenus.create({
         id: 'ming-pick-block',
-        title: '溟：指一段',
+        title: '助手：指一段',
         contexts: ['page', 'frame', 'image', 'link'],
       })
       chrome.contextMenus.create({
         id: 'ming-webpick',
-        title: '交给溟：看这段',
+        title: '交给助手：看这段',
         contexts: ['selection'],
       })
     })

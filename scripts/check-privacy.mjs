@@ -47,7 +47,7 @@ try {
 
 const IGNORE_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.zip', '.bundle', '.f32', '.sqlite', '.db'])
 // 允许出现的示例号（占位符和明显的假号）
-const ALLOW = [/<[a-z-]+>/i, /^90000000\d\d$/, /^70000000\d$/, /^80000000\d$/, /^13588$/, /^0+$/, /^10001$/, /^123456789$/, /^999999999$/]
+const ALLOW = [/<[a-z-]+>/i, /^90000000\d\d$/, /^70000000\d$/, /^80000000\d$/, /^0+$/, /^10001$/, /^123456789$/, /^999999999$/]
 
 function allowed(v) {
   return ALLOW.some((re) => re.test(v))

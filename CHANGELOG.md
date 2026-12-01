@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## v1.3.0（2026-12-02 隐私清理）
+
+这版没有新功能。做的一件事：把「作者自己那台机器」的痕迹从仓库里清干净。之前别人装这套插件，他的 AI 会自称原来的名字、把用户当成作者本人，还能读到作者俩的私人内容——这版之后不会了。
+
+- **身份称呼不再写死。** `dsh-ming-memory` 注入链里残留的 9 处硬编码（跨会话对话的角色标签、状态块标题、QQ 侧发言归属、两处「别替Ｘ补」的提醒、`pushTurn` 的角色名）全部改成读 `SELF.name` / `SELF.user`，跟 `selfName` / `userName` 配置走；`dsh-ming-interest` 旁观提示词里那句「你是<作者的名字>」改成中性旁观者。
+- **旧数据兼容不再依赖字面量。** 剥离历史注入段时改为按「现在在做什么】」后缀匹配，代码里不需要再出现旧身份名。
+- **注释、文档、界面文案去私人化。** 63 个文件里清掉聊天原语引用、私人决定（「某人点头『做吧』」这类）、日期署名、本机用户名与绝对路径；包描述、右键菜单扩展名（「<作者名>的网页取文」→「网页取文」）、卡片标题里的名字改中性表述。
+- **测试改成读配置。** `qa-names` / `qa-clean` / `qa-share` / `qa-smoke` 不再断言写死的人名，改用 `DEFAULTS` 与显式 fixture。
+- 验证：全仓 `溟`/`浔`/`深溟`/`泠岚` 命中 **0**；`node scripts/check.mjs --suite offline` **29/29 PASS**；`node scripts/check-privacy.mjs` 干净。
+- 已知保留：`dsh-ming-browse` 里模拟器的默认路径、自由窗口时段与 `dailyMax` 等数字仍是作者机器上的取值——那是**功能默认值**，改成占位会直接改行为，所以只去掉了「某人定的」这类私人归属，数字留给使用者按需覆盖。
+
 ## v1.2.4（2026-11-23 补丁）
 
 这版没有新功能。全部来自**另一台机器上从零装这套**时记的一份问题清单（`Hers_Life_For_Astrbot/docs/install-fixes-20261123.md`）——作者机器上不会出现、换个人装就会踩的那些。
@@ -153,7 +164,7 @@ check({ tool: 'run_code', roundAgentId: 'a1', autonomousAgentId: 'a1' })
 
 ### 2026-11-17 · I 第三批：取文并进桌宠自带的那个扩展（不另做一个）
 
-- 桌宠插件本来就有浏览器扩展 `dsh-ming-mousepet/extension/`（「溟的网页取文」0.3.0，右键「溟：指一段」），
+- 桌宠插件本来就有浏览器扩展 `dsh-ming-mousepet/extension/`（「网页取文」0.3.0，右键「助手：指一段」），
   我先前另做了 `browser-ext/webpick/`——**重复了**，已删除。功能并回原扩展。
 - 扩展升到 **0.4.0**：
   - 目标从 sidecar 的 `47322/webpick`（收到就覆盖、没配对、没请求身份）
@@ -162,7 +173,7 @@ check({ tool: 'run_code', roundAgentId: 'a1', autonomousAgentId: 'a1' })
   - 新增选项页（`options.html/js`）：填地址与 token，带「测一下连接」。
   - manifest 加 `storage` / `notifications` 权限与 `options_page`。
 - 47322 那条老路没拆（sidecar 一个字没动），要回退在选项页改地址即可。
-- 两个入口都保留：右键「溟：指一段」指认整块；选中文字 → 右键「交给溟：看这段」/ `Ctrl+Alt+S`。
+- 两个入口都保留：右键「助手：指一段」指认整块；选中文字 → 右键「交给助手：看这段」/ `Ctrl+Alt+S`。
 - 运行目录已同步（`dsh-ming-mousepet/extension/`），扩展要在浏览器里刷新一次才生效。
 
 ### 2026-11-17 · G.5 第二轮：登录后不用重启，工具立刻用新 cookie
@@ -349,7 +360,7 @@ check({ tool: 'run_code', roundAgentId: 'a1', autonomousAgentId: 'a1' })
 
 ### 2026-11-17 · H-3 主体名单按会话段匹配（自己人放行）
 
-- 她 11:5x 补边界：**browse_only 只管没有 DSH 远端调用权的主体**；她、溟、阑珊都放行。
+- 11:5x 补边界：**browse_only 只管没有 DSH 远端调用权的主体**；已登记的主体都放行。
 - `lib/permissions.mjs`：`subjects` 名单从「整串相等」扩展到「按 `- _ : .` 切段后整段相等」。
   会话 id 形如 `onebot-private-<owner-qq>-mvgpinr5`，所以名单里写 QQ 号就能命中，不用背整串。
   **不做子串猜**：`3737` 不会命中 `<owner-qq>`。

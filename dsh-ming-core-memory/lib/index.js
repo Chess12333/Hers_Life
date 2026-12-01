@@ -42,9 +42,9 @@ const corePath = () => join(dshHome(), 'memory', 'MEMORY.md');
 const notesDir = () => join(dshHome(), 'memory', 'notes');
 const indexPath = () => join(dshHome(), 'memory', 'index.json');
 
-/** 身份称呼（2026-11-10，浔点头「一起抽」）。
+/** 身份称呼（2026-11-10 抽成配置）。
  *  跟 dsh-ming-memory 共用 ~/.dsh/ming-memory.json，其次读 ~/.dsh/core-memory.json。
- *  默认是通用名（大肥鱼 / 主人），不是溟——谁装这套插件都不该被叫成别人。
+ *  默认是通用名（大肥鱼 / 主人）——谁装这套插件都不该被叫成别人。
  *  改配置要重启 DSH 才生效（跟别的插件一样）。 */
 let IDENT = null
 function identityNames() {
@@ -416,7 +416,7 @@ async function loadGraph() {
 
 function errText(e) { return '操作失败：' + (e && e.message ? e.message : String(e)); }
 
-/** 写入审计：每次落盘记一行，用户可随时 `type memory\audit.jsonl` 看溟到底存了什么。 */
+/** 写入审计：每次落盘记一行，用户可随时 `type memory\audit.jsonl` 看它到底存了什么。 */
 const auditPath = () => join(dshHome(), 'memory', 'audit.jsonl');
 async function audit(line) {
   try {
@@ -842,7 +842,7 @@ const toolDefs = [
             target.body = text;
           }
           const next = renderCore(parsed);
-          // 2026-10-31（溟，照架构评审 4.3）：**写超了要拒绝，不要先落盘再截断。**
+          // 2026-10-31（照架构评审 4.3）：**写超了要拒绝，不要先落盘再截断。**
           //   注入那段是 `core.slice(0, 3000)`（UTF-16 code unit），所以这里用同一个口径量：
           //   next.length。超了就返回结构化错误、保留旧文件，绝不写一个「尾巴会被切掉一半」的版本。
           //   2026-10-30 踩过：体检脚本按"去空白的可见字"量出 2929，真身 3018，末条被切半句。
@@ -1095,7 +1095,7 @@ const toolDefs = [
         return await enqueue(async () => {
           const notes = await loadIndex();
           const clean = ref.replace(/\.md$/, '');
-          // 精确全等优先（2026-10-25 溟修）：id 全等时它唯一，不该因为「它同时也是别人的前缀」被判歧义
+          // 精确全等优先（2026-10-25 修）：id 全等时它唯一，不该因为「它同时也是别人的前缀」被判歧义
           const exact = notes.filter((n) => n.id === clean);
           const matches = exact.length > 0 ? exact : notes.filter((n) => n.id.indexOf(clean) === 0);
           if (matches.length === 0) return '删除失败：未找到「' + ref + '」。可用 memory_list 浏览全部。';

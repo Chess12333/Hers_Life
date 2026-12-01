@@ -317,7 +317,7 @@ export function apply(ctx, config) {
         lastError = ''
       } catch (err) {
         lastError = String((err && err.message) || err)
-        return { ...(cache || { generatedAt: 0, sources: {}, people: [], rooms: [], topics: [], edges: [], tags: [], timeline: [], spokes: [], center: { id: 'ming', name: '溟', count: 0 } }), stale: !!cache, error: lastError }
+        return { ...(cache || { generatedAt: 0, sources: {}, people: [], rooms: [], topics: [], edges: [], tags: [], timeline: [], spokes: [], center: { id: 'ming', name: '助手', count: 0 } }), stale: !!cache, error: lastError }
       } finally {
         building = null
       }

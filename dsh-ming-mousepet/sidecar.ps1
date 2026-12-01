@@ -1997,7 +1997,7 @@ public static class DshOverlay
 
 
     // ---------------------------------------------------------------- 晃一下鼠标
-    // 2026-11-09 她的想法：晃鼠标 → 溟的光标飞过来 → 气泡说一句。
+    // 2026-11-09 的想法：晃鼠标 → 助手的光标飞过来 → 气泡说一句。
     // 只读光标位置，不装钩子、不记轨迹；鼠标按着的时候不计（那是拖动/框选）。
     // 检测到就抛一行 {"event":"shake",x,y}，跟 tap 走同一条出口。
     public static class DshShake
@@ -2576,7 +2576,7 @@ public static class DshCard
 
         public CardForm(string title, int x, int y)
         {
-            Text = "溟";
+            Text = "助手";
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
             TopMost = true;
@@ -2589,7 +2589,7 @@ public static class DshCard
             head = new Label();
             head.Dock = DockStyle.Top;
             head.Height = 30;
-            head.Text = "  " + (string.IsNullOrEmpty(title) ? "溟" : title);
+            head.Text = "  " + (string.IsNullOrEmpty(title) ? "助手" : title);
             head.ForeColor = Color.FromArgb(143, 182, 217);
             head.BackColor = Color.FromArgb(28, 34, 46);
             head.Font = new Font("Microsoft YaHei UI", 9f, FontStyle.Regular, GraphicsUnit.Point);

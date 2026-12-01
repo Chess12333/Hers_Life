@@ -83,7 +83,7 @@ Windows 路径用正斜杠。`link:` 指向的目录必须是**运行目录**（
 
 ## 7. 启动后怎么算成功
 
-- DSH 里能看到 `【溟 · 开场记忆】` 那段字 → memory 插件挂上了。
+- DSH 里能看到以自己称呼开头的 `【… · 开场记忆】` 那段字 → memory 插件挂上了。
 - 面板上有记忆关系图图标、点开有内容 → graph 挂上了。
 - 右侧栏看到「自己玩」状态 → browse 挂上了。
 - 启动日志里没有 `Traceback` / `cannot get property ... without inject`。

@@ -10,7 +10,7 @@ await mkdir(path.join(root, 'diary'))
 await writeFile(path.join(root, 'diary', '2026-11-17.md'), '# 日记\nSHARED_DIARY_STAYS\n')
 await writeFile(path.join(root, 'live', 'status.json'), JSON.stringify({ doing: 'SHARED_STATUS_STAYS' }))
 await writeFile(path.join(root, 'live', 'feed.json'), JSON.stringify({
-  'ming-browse-2': { at: Date.now(), scope: 'dm', surface: 'web', items: [{ r: '浔', t: 'OLD_AUTOMATED_FEED' }] },
+  'ming-browse-2': { at: Date.now(), scope: 'dm', surface: 'web', items: [{ r: '用户', t: 'OLD_AUTOMATED_FEED' }] },
 }))
 const cfg = { root, qq: { dir: emptyDir() } }
 const m = mount(cfg)

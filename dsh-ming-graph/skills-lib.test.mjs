@@ -40,7 +40,7 @@ const fake = {
     return [
       { name: 'humanizer', description: '服务给的描述', source: 'user-dsh', provider: 'filesystem' },
       { name: 'dsh-plugin-dev', description: '插件开发', source: 'bundled', provider: 'pkg' },
-      { name: 'awake', description: '（本工作区已隔离——溟关掉的，模型不可见）', source: 'custom', provider: 'ming-skill-isolate' },
+      { name: 'awake', description: '（本工作区已隔离——已关掉的，模型不可见）', source: 'custom', provider: 'ming-skill-isolate' },
     ]
   },
 }

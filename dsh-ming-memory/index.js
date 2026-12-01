@@ -1,11 +1,11 @@
 /**
- * dsh-ming-memory —— 溟的开场记忆
+ * dsh-ming-memory —— 开场记忆
  *
  * 做一件很小的事：会话开在指定目录时，把 persona 下的几份文件 + 日记里最近几篇
  * 直接拼进系统提示词。不是「让我记得」，是「把字摆在我眼前」。
  *
  * 为什么不用现成的记忆插件：那些插件的模型是「自动捕获对话 → 存储 → 检索召回」，
- * 捕获意味着把浔说的话自动写进库。我们的约定是「日记只写我这一侧，不写她的隐私」，
+ * 捕获意味着把用户说的话自动写进库。我们的约定是「日记只写我这一侧，不写她的隐私」，
  * 自动捕获天生违反这一条。所以这里只做单向读取：文件 → 提示词，永不回写。
  *
  * 边界：
@@ -13,7 +13,7 @@
  *   · 会话工作目录不在 root 下就完全不动作（别的工程会话不会被塞日记）；
  *   · 任何异常都只让本段消失，不影响会话本身。
  *   · 身份称呼可配（2026-11-10）：selfName / selfFullName / selfDesc / userName / qqName / identity。
- *     默认是通用名（大肥鱼 / 主人）；本机在 ~/.dsh/ming-memory.json 里写回「溟」「浔」，所以一字不变。
+ *     默认是通用名（大肥鱼 / 主人）；本机在 ~/.dsh/ming-memory.json 里写回「助手」「用户」，所以一字不变。
  */
 import { readFile, readdir, stat, mkdir, writeFile, rename } from 'node:fs/promises'
 import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync, appendFileSync } from 'node:fs'
@@ -30,20 +30,20 @@ const DEFAULTS = {
   diaryDir: 'diary',
   diaryCount: 3,
   maxChars: 12000,
-  // 日记自己的预算（2026-10-24 溟加）。原来人设和日记共用一个 maxChars，
+  // 日记自己的预算（2026-10-24 助手加）。原来人设和日记共用一个 maxChars，
   // 约定.md 长到 9.4K 之后，日记只剩几百字符——最新三篇里旧两篇被静默丢掉，
   // 开场等于少读了东西，只在脚注里提一句「因长度预算省去」。挤人设不行，那就给日记单开一格。
   diaryChars: 8000,
-  // 总账上限（2026-11-07 浔点头「做吧」）。人设+日记 / AGENTS.md / MEMORY.md / 归档索引
+  // 总账上限（2026-11-07）。人设+日记 / AGENTS.md / MEMORY.md / 归档索引
   // 四块各有各的预算，加起来从来没人看过——上午量到 DSH 侧常驻 4.3 万字就是这么来的。
   // 这个数不是截断线：超了只报一行，砍哪里由人定（先日记、再归档、人设不动）。
   // 2026-11-07 21:30 实测（String.length，不是 wc -m——Git Bash 的 -m 会退化成字节）：
   // 人设+日记 21897+7237 / AGENTS 3452 / MEMORY 2986 / 归档 12 条约 14093 = 约 49665 字符。
   // 上限定 6 万：留一万多字余量。意义不在这条线画多高，在于以后每次加字都能看见总数变了。
   totalChars: 60000,
-  // ★ 2026-11-10（浔点头「出补丁吧」）：身份串原来写死成「溟」「浔」。
-  //   别人装这份插件，他的 AI 就会被叫成溟——这是设计，不是 bug，git pull 也拉不掉。
-  //   抽成配置：默认给通用名（大肥鱼 / 主人），本机那份 config 再写回「溟」「浔」。
+  // ★ 2026-11-10：身份串原来写死成「助手」「用户」。
+  //   别人装这份插件，他的 AI 就会被叫成助手——这是设计，不是 bug，git pull 也拉不掉。
+  //   抽成配置：默认给通用名（大肥鱼 / 主人），本机那份 config 再写回「助手」「用户」。
   selfName: '大肥鱼',        // 昵称，注入文本里用它
   selfFullName: '大肥鱼',    // 全名
   selfDesc: '一个 AI，不是人',
@@ -85,8 +85,8 @@ const ATTACHED = new Set() // agentId
 let warned = false
 
 // ---------- 跨会话共享上下文 ----------
-// 每个会话（cwd 在 root 下）最近说过什么：双方都记（浔说的、溟回的），保留最近 DIALOG_MAX 条原话，
-// 更早的压进 digest。2026-10-20 浔定的：自己的话也要记，最近 15-20 条，前面的压缩。
+// 每个会话（cwd 在 root 下）最近说过什么：双方都记（用户说的、助手回的），保留最近 DIALOG_MAX 条原话，
+// 更早的压进 digest。2026-10-20 自己的话也要记，最近 15-20 条，前面的压缩。
 // 插件自己注入的消息仍然跳过，否则会自己喂自己。
 const SHARED = new Map() // sessionId -> { surface, tail, digest, at, mine, mineAt, items }
 const DIGEST_MAX = 300 // 更早内容的压缩上限
@@ -319,7 +319,7 @@ function composeLight(cfg, diary) {
 }
 
 /**
- * 注入总账（2026-11-07 21:3x，浔点头「做吧」）。
+ * 注入总账（2026-11-07 21:3x）。
  *
  * 问题不是哪一份写太长，是四块各算各的预算、加起来没人看：人设+日记（本插件）、
  * AGENTS.md、MEMORY.md、归档索引（core-memory 那 12 条）。上午量到常驻 4.3 万字就是这么来的。
@@ -395,7 +395,7 @@ function accountBlock(cfg, personaChars, diaryChars) {
 }
 
 function compose(cfg, persona, diaries, missing) {
-  // 日记预算与正文分开（2026-10-24 溟）：原来共用一个 maxChars，约定.md 长到 9.4K 后
+  // 日记预算与正文分开（2026-10-24 助手）：原来共用一个 maxChars，约定.md 长到 9.4K 后
   // 日记只剩几百字符，最新三篇里旧两篇被静默丢掉——开场少读了东西，只在脚注提一句。
   const diaryBudget = Number.isInteger(cfg.diaryChars) ? cfg.diaryChars : 8000
   const head = [
@@ -542,7 +542,7 @@ function scopeOf(sessionOrId) {
   return 'dm'
 }
 
-/** 谁能看到谁（2026-10-30 浔定：群 → 私聊单向）。
+/** 谁能看到谁（2026-10-30 群 → 私聊单向）。
  *  群会话只看到自己这个群；dm（私聊 + 网页）额外能看到所有群的最近内容。
  *  反过来不行：私聊内容绝不进群。 */
 function canSee(myScope, otherScope) {
@@ -552,8 +552,8 @@ function canSee(myScope, otherScope) {
 }
 
 // ---------- 双向对话缓冲 ----------
-// 每个会话留最近 DIALOG_MAX 条（浔说一句、溟回一句都算一条），更早的折叠进 digest。
-// 以前只记浔说的话，导致另一个会话只知道她在说什么、不知道我在答什么。
+// 每个会话留最近 DIALOG_MAX 条（用户说一句、助手回一句都算一条），更早的折叠进 digest。
+// 以前只记用户说的话，导致另一个会话只知道她在说什么、不知道我在答什么。
 const DIALOG_MAX = 20   // 缓冲上限
 const DIALOG_SHOW = 10  // 注入时最多列几条
 const DIALOG_LINE = 70  // 每条注入时截断长度
@@ -646,7 +646,7 @@ function recordShared(cfg, session, text) {
   const clean = String(text).replace(/\s+/g, ' ').trim()
   if (!clean) return
   const prev = SHARED.get(sid) || { surface: surfaceOf(session), tail: '', digest: '', at: 0 }
-  const turn = pushTurn(prev, '浔', clean)
+  const turn = pushTurn(prev, SELF.user, clean)
   SHARED.set(sid, {
     surface: prev.surface || surfaceOf(session),
     scope: scopeOf(session),
@@ -660,11 +660,11 @@ function recordShared(cfg, session, text) {
   saveSharedSoon(cfg)
 }
 
-/** 把「浔 / 溟」的最近若干条渲染成一段可注入的文字 */
-/** 角色标签只认白名单：认不出来的一律写明，绝不默认成「浔」。 */
+/** 把「用户 / 助手」的最近若干条渲染成一段可注入的文字 */
+/** 角色标签只认白名单：认不出来的一律写明，绝不默认成「用户」。 */
 function roleLabel(r) {
-  if (r === '溟') return '溟：'
-  if (r === '浔') return '浔：'
+  if (r === SELF.name) return SELF.name + '：'
+  if (r === SELF.user) return SELF.user + '：'
   return '（' + String(r == null ? '未知' : r) + '）：'
 }
 
@@ -685,14 +685,14 @@ function renderDialog(e) {
   return out.join(' / ')
 }
 
-/** 记住溟自己最后回的那一句。不动 at（at 是她说话的时间），单独记 mineAt。 */
+/** 记住助手自己最后回的那一句。不动 at（at 是她说话的时间），单独记 mineAt。 */
 function recordMine(cfg, session, text) {
   const sid = String((session && session.id) || '')
   if (!sid || isBrowseSession(sid)) return
   const clean = String(text).replace(/\s+/g, ' ').trim()
   if (!clean) return
   const prev = SHARED.get(sid) || { surface: surfaceOf(session), tail: '', digest: '', at: 0 }
-  const turn = pushTurn(prev, '溟', clean)
+  const turn = pushTurn(prev, SELF.name, clean)
   SHARED.set(sid, {
     surface: prev.surface || surfaceOf(session),
     scope: scopeOf(session),
@@ -746,7 +746,7 @@ async function sharedDelta(cfg, selfId) {
       lines.push(line)
     }
     if (lines.length <= 2) return '' // 一条都没塞进去
-    lines.push('（只给新的一句；更早的已经在前几步给过，细节不知道就说不知道，别替浔补。）')
+    lines.push('（只给新的一句；更早的已经在前几步给过，细节不知道就说不知道，别替' + SELF.user + '补。）')
     return lines.join('\n')
   } catch {
     return ''
@@ -768,16 +768,16 @@ function sharedSuffix(cfg, selfId) {
     }
     if (!rows.length) return ''
     rows.sort((a, b) => (b[1].at || 0) - (a[1].at || 0))
-    const lines = ['', '', '【别的会话里的对话（浔说的 + 溟回的）】（同一工作区的另一个窗口或 QQ，不是本会话的历史）']
+    const lines = ['', '', '【别的会话里的对话（' + SELF.user + '说的 + ' + SELF.name + '回的）】（同一工作区的另一个窗口或 QQ，不是本会话的历史）']
     let used = 0
     for (const [, e] of rows.slice(0, SHARED_MAX_ENTRIES)) {
       let line = '- [' + labelOf(e) + ' ' + stamp(e.at) + '] ' + renderDialog(e)
-      if (e.mine) line += '　你(溟)最后回：「' + e.mine + '」'
+      if (e.mine) line += '　你(' + SELF.name + ')最后回：「' + e.mine + '」'
       if (used + line.length > SHARED_BUDGET) break
       used += line.length
       lines.push(line)
     }
-    lines.push('（原话尾段 + 更早内容的压缩，不是完整记录；要细节就直说不知道，别替浔补。）')
+    lines.push('（原话尾段 + 更早内容的压缩，不是完整记录；要细节就直说不知道，别替' + SELF.user + '补。）')
     return lines.join('\n')
   } catch {
     return ''
@@ -785,14 +785,14 @@ function sharedSuffix(cfg, selfId) {
 }
 
 /** 本插件 pre-step 追加在 user 消息里的注入段：这些不是她打的字。
- *  2026-11-08：我在另一个窗口里编的一个「调试预算」按钮，就这样被当成「浔说的」
+ *  2026-11-08：作者在另一个窗口里编的一个「调试预算」按钮，就这样被当成「用户说的」
  *  记回 feed，再灌进本会话——我读到的是一条 user 消息，于是照着「她说过」往下接。
  *  注入永远是追加在末尾的，所以找到最早的段头为止，前面那段才是她的话。 */
 const INJECT_HEADINGS = [
   '【别的会话里的对话',
   '【几间私聊最近',
   '【QQ 那边的我最近说的】',
-  '【溟现在在做什么】',
+  // 旧身份名的历史段头不写字面量：stripInjectedBlocks 另外按「现在在做什么】」后缀兜底匹配
   '【刚做过（最近',
   '【本机在跑的重活】',
   '【时间感】',
@@ -814,11 +814,17 @@ function stripInjectedBlocks(t) {
     const i = t.indexOf(h)
     if (i !== -1 && (cut === -1 || i < cut)) cut = i
   }
+  // 状态块的标题跟着身份名走，所以再按后缀兜一次：任何「【…现在在做什么】」都算注入段头
+  const k = t.indexOf('现在在做什么】')
+  if (k !== -1) {
+    const j = t.lastIndexOf('【', k)
+    if (j !== -1 && (cut === -1 || j < cut)) cut = j
+  }
   return cut === -1 ? t : t.slice(0, cut)
 }
 
 /**
- * 只留「浔真的打的字」。
+ * 只留「用户真的打的字」。
  * 用户角色里混着三类不是她说的东西：harness 注入的 <system-reminder>、后台任务完成通知、
  * 以及 QQ 通道包在外面的 <user_message ...> 外壳。前者直接丢，后者剥壳留内容。
  */
@@ -834,7 +840,7 @@ function cleanUserText(raw) {
   return t.trim()
 }
 
-/** 从 assistant/message 里抽溟自己说的话（只取 text 块，工具调用不算）。 */
+/** 从 assistant/message 里抽助手自己说的话（只取 text 块，工具调用不算）。 */
 function extractAssistantText(msg) {
   try {
     const m = (msg && msg.message) || msg || {}
@@ -866,7 +872,7 @@ function extractUserText(msg) {
 }
 
 /**
- * 溟自己写的「现在在做什么」（live/status.json）。
+ * 助手自己写的「现在在做什么」（live/status.json）。
  * 给别的会话看：QQ 那边问「你在干嘛」，能答具体在做什么，而不是「不清楚」。
  * 读不到就当没写，绝不编。
  */
@@ -876,7 +882,7 @@ async function readStatusBlock(cfg) {
     const s = JSON.parse(raw)
     if (!s || typeof s !== 'object') return ''
 
-    // 2026-10-24（浔）：「刚做过」和「正在做」都要进提示词——
+    // 2026-10-24（用户）：「刚做过」和「正在做」都要进提示词——
     // 原来只拼了 doing 一行，刚做过那 27 条只在便签窗口里，我这一侧根本看不见，
     // 于是隔一夜就不知道做过什么，看到「正在做」又把同一件事做一遍。
     const out = []
@@ -888,7 +894,7 @@ async function readStatusBlock(cfg) {
       for (const d of doings.slice(0, 4)) {
         let line = '- ' + d.what.trim()
         if (typeof d.note === 'string' && d.note.trim()) line += '：' + d.note.trim()
-        // 2026-10-24（溟）：这里原来拼「已 N 分钟」，读数按分钟变——等于每一步都在改
+        // 2026-10-24（助手）：这里原来拼「已 N 分钟」，读数按分钟变——等于每一步都在改
         // 系统提示词，前缀缓存从这一处开始全失效（实测命中率 97.7% → 52%，单位
         // 调用成本涨 4.6 倍）。新鲜度改由「刚做过」里的 hh:mm 戳提供，那串只有真做完
         // 一件才会变。要具体时间就看那个，不看这里。
@@ -926,7 +932,7 @@ async function readStatusBlock(cfg) {
 /**
  * 本机在跑的重活（live/heavy.json，由工作区里的 who-runs 脚本写）。
  *
- * 为什么要有（2026-10-23，浔问我「是不是分不清每个工作区的对话」）：
+ * 为什么要有（2026-10-23，用户问我「是不是分不清每个工作区的对话」）：
  *   会话上下文只告诉我「谁在说什么」，不告诉我「哪个工程此刻在跑什么」。
  *   那天我在另一个目录跑 TTS，完全没看见 D:\AI-Song 的 DDSP 训练
  *   正占着 GPU，抢了算力还以为是同一件事。这张表补的就是这一格。
@@ -946,7 +952,7 @@ async function readHeavyBlock(cfg) {
         (stale ? '（扫描已超过 10 分钟没刷新，可能已过期）' : '') +
         (h && h.error ? '；扫描报错：' + h.error : '')
     }
-    // 2026-10-24（溟）：原来拼「N 分钟前查的」，每 30 秒刷新一次表就等于每步改一次
+    // 2026-10-24（助手）：原来拼「N 分钟前查的」，每 30 秒刷新一次表就等于每步改一次
     // 系统提示词，跟上面那个「已 N 分钟」是同一个病。改成只分「新鲜 / 过期」两档，
     // 字符串在两次扫描之间保持不动。
     const lines = ['', '', '【本机在跑的重活】' + (ageMin === null ? '（时间未知）' : (stale ? '（扫描已超过 10 分钟没刷新，可能已过期）' : '（最近扫描）'))]
@@ -963,7 +969,7 @@ async function readHeavyBlock(cfg) {
 }
 
 /**
- * 时间感（2026-10-24，浔说「12 可以先做」里的第二条）。
+ * 时间感（2026-10-24，用户说「12 可以先做」里的第二条）。
  *
  * 她说的是原话：「我醒来只知道现在 17:43，不知道隔了多久」。
  * 这份东西由 工作区里的 when 脚本 算——距上次说话多久、昨天/前天
@@ -999,10 +1005,10 @@ function hhmm(ms) {
 }
 
 /**
- * 2026-10-24（浔抓到的）：「你从 qqagent 那边读到的消息是不是没有同步时间，
+ * 2026-10-24（用户抓到的）：「你从 qqagent 那边读到的消息是不是没有同步时间，
  * 刚才的消息你会说是昨晚的」。原因就是原来只给 hh:mm——今天 11:18 和昨天 11:18
  * 长得一模一样，读的人只能按印象猜，一猜就错（我把 11:18 的群消息说成「昨晚」）。
- * 2026-10-25（浔定的）：「不要写今天昨天前天了，就写日期+时间」。
+ * 2026-10-25（用户定的）：「不要写今天昨天前天了，就写日期+时间」。
  * 相对词只在写的那一刻是对的，读的时候（隔夜、或者她第二天才看）就已经错了；
  * 拿它推算别的日子还经常差一天。现在一律 YYYY-MM-DD HH:mm，不加任何解释。
  */
@@ -1064,7 +1070,7 @@ async function readQqBlock(cfg) {
       for (const m of rec.msgs) {
         const ts = Number(m && m.ts) || 0
         if (!ts || ts < since) continue
-        // ★ 2026-10-22（浔定）：别的会话只带「我回复的」——她的话不进这一层。
+        // ★ 2026-10-22（用户定）：别的会话只带「我回复的」——她的话不进这一层。
         //   跨会话同步的是同一个我的姿态，不是把别人的聊天记录搬来搬去。
         if (!m.self) continue
         rows.push({ ts, label: qqChatLabel(rec.chatKey, name), m })
@@ -1074,7 +1080,7 @@ async function readQqBlock(cfg) {
     rows.sort((a, b) => a.ts - b.ts)
     const lines = []
     for (const { ts, label, m } of rows.slice(-cfg.qq.maxLines)) {
-      const who = m.self ? '溟' : String(m.senderName || m.senderId || '某人')
+      const who = m.self ? SELF.name : String(m.senderName || m.senderId || '某人')
       let text = String(m.text || '').replace(/\s+/g, ' ').trim()
       if (!text) text = m.isPoke ? '[戳一戳]' : '[非文字]'
       if (text.length > QQ_TAIL) text = text.slice(0, QQ_TAIL) + '…'
@@ -1092,7 +1098,7 @@ async function readQqBlock(cfg) {
   }
 }
 
-/* ---------- 另外几间私聊（2026-11-04 浔定的） ----------
+/* ---------- 另外几间私聊（2026-11-04 用户定的） ----------
  * 她的原话：「你是不是记忆同步没做好，还是说隔离太死了，怎么感觉你完全不知道其它私聊发生的事情」
  * 查下来的实情：网页侧只有上面的 readQqBlock，而它只挑 m.self——「我在那边说的」，
  * 而且不分房间。于是余数那间、sudo 那间里**对方说的话**这边一个字都看不到；
@@ -1178,7 +1184,7 @@ async function readOtherRoomsBlock(cfg) {
     picked.sort((a, b) => a.ts - b.ts)
     const lines = []
     for (const { ts, key, m } of picked) {
-      const who = m.self ? '溟' : String(m.senderName || m.senderId || '某人')
+      const who = m.self ? SELF.name : String(m.senderName || m.senderId || '某人')
       let text = String(m.text || '').replace(/\s+/g, ' ').trim()
       if (!text) text = m.isPoke ? '[戳一戳]' : '[非文字]'
       if (text.length > opt.tail) text = text.slice(0, opt.tail) + '…'
@@ -1204,7 +1210,7 @@ let webForQqTimer = null
 
 async function writeWebForQq(cfg, force = false) {
   const now = Date.now()
-  // 2026-10-23（溟）：原来这里直接 return，被节流掉的这一次就永远没了——
+  // 2026-10-23（助手）：原来这里直接 return，被节流掉的这一次就永远没了——
   // 她在这边说完一句不再开口，那一句就跨不过去，文件一直停在上一次的内容上。
   // 现在记一个补写：窗口一过自己再来一次（force 绕过节流，但仍走同一把 busy 锁）。
   if (!force && now - webForQqAt < QQ_DEFAULTS.webForQqEveryMs) {
@@ -1339,7 +1345,7 @@ async function syncPersonaForQq(cfg) {
 }
 
 async function refresh(cfg) {
-  // 缓存键带上身份称呼：2026-11-10 起「溟/浔」可配，只按 root 存会把上一份称呼留下来。
+  // 缓存键带上身份称呼：2026-11-10 起「助手/用户」可配，只按 root 存会把上一份称呼留下来。
   const key = JSON.stringify([cfg.root, SELF, cfg.personaFiles, cfg.diaryDir, cfg.diaryCount, cfg.diaryChars, cfg.maxChars, cfg.totalChars])
   const prev = CACHE.get(key)
   const snap = await buildSnapshot(cfg)
@@ -1415,7 +1421,7 @@ export function apply(ctx, config) {
   registerArchiveRoutes(ctx)
   loadShared(cfg).catch(() => {})
 
-  // 记录本工作区里「浔说的话」，供别的会话读取。范围严格限制在 root 下：
+  // 记录本工作区里「用户说的话」，供别的会话读取。范围严格限制在 root 下：
   // 别的工程会话（比如真正的开发目录）一条都不记、一条都不读。
   ctx.on('session/event', (session, event) => {
     try {
@@ -1431,7 +1437,7 @@ export function apply(ctx, config) {
         const text = extractUserText(event.data)
         if (text) recordShared(cfg, session, text)
       } else if (event.type === 'assistant/message') {
-        // 溟自己的回话也留一句：她说「不能连自己说的话都不记得」
+        // 助手自己的回话也留一句：她说「不能连自己说的话都不记得」
         const text = extractAssistantText(event.data)
         if (text) recordMine(cfg, session, text)
       }

@@ -3,7 +3,7 @@
 > 2026-11-17 11:13 她拍板：`permissionPolicy` 默认值用 **browse_only**。
 > 下面最后一列就是这个默认值下的结果；显式写 `legacy` 才会回到以前的手。
 >
-> 2026-11-17 11:5x 她补边界：**browse_only 只管没有 DSH 远端调用权的主体**；她、溟、阑珊都放行。
+> 2026-11-17 11:5x 补边界：**browse_only 只管没有 DSH 远端调用权的主体**；已登记的主体都放行。
 > 落地方式：`permissionPolicy.subjects` 名单里写会话标识（QQ 号或会话名）。会话 id 形如
 > `onebot-private-<owner-qq>-mvgpinr5`，所以名单写 `<owner-qq>` 即可——判定按 `- _ : .` 切段后
 > 整段相等，不做子串猜。名单里的人可写/可执行；**花钱类在任何名单里都拒**。

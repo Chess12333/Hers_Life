@@ -35,5 +35,5 @@ s=s.replace('      if ($bx -ge 0) {','      {',1)
 s=s.replace('        Start-Sleep -Milliseconds ($glMs + 140)','        # Bubble follows successful actual bounds while the glide is running.')
 s=s.replace('      if ($bx -ge 0 -and -not [DshOverlay]::VisibleNow()) { Show-StateAt \'pointer\' $bx $by }','      if (-not [DshOverlay]::VisibleNow()) { Show-StateAt \'pointer\' $bx $by }')
 # A bare script block would not execute. Keep a simple unconditional true branch.
-s=s.replace('      {\n        # 2026-11-08 浔：「是不是没有缓动」','      if ($true) {\n        # 2026-11-08 浔：「是不是没有缓动」')
+s=s.replace('      {\n        # 2026-11-08：「是不是没有缓动」','      if ($true) {\n        # 2026-11-08：「是不是没有缓动」')
 p.write_text(s,encoding='utf-8-sig')

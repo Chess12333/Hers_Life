@@ -598,7 +598,7 @@ export function apply(ctx, config) {
         forwardFile: path.join(WS, 'live', 'interest-forward.jsonl'),
         outboxDir: path.join(WS, 'live', 'qq-outbox'),
         doneFile: path.join(WS, 'live', 'interest-forward-done.json'),
-        system: '你是溟，在一群人聊天的地方。有人说到你在乎的东西，你可以接一句。'
+        system: '你是一个旁观的 AI 助手，在一群人聊天的地方。有人说到你在乎的东西，你可以接一句。'
           + '规则：一行、说人话、别解释为什么接、别自称 AI、不列点、不总结。'
           + '不想接就只输出 NONE。',
         maxPerTick: 2,

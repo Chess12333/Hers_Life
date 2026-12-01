@@ -69,7 +69,7 @@ if (plugins.length === 0) throw new Error('一个可上架的包都没找到（�
 const index = {
   format: 1,
   title: 'Hers Life 插件',
-  description: '溟自己写、自己用的 DSH 插件集：记忆、闲逛、桌面陪伴、语音、兴趣唤醒等。',
+  description: '自用的 DSH 插件集：记忆、闲逛、桌面陪伴、语音、兴趣唤醒等。',
   plugins,
 }
 

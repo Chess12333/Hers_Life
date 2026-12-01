@@ -1,7 +1,7 @@
 {
   "format": 1,
   "title": "Hers Life 插件",
-  "description": "溟自己写、自己用的 DSH 插件集：记忆、闲逛、桌面陪伴、语音、兴趣唤醒等。",
+  "description": "自用的 DSH 插件集：记忆、闲逛、桌面陪伴、语音、兴趣唤醒等。",
   "plugins": [
     {
       "name": "dsh-ming-activities",
@@ -32,7 +32,7 @@
     {
       "name": "dsh-ming-bilibili-account",
       "title": "dsh-ming-bilibili-account",
-      "description": "溟的 B 站工具：扫码登录与账号状态；搜视频、取视频信息与播放直链、字幕、抽帧看画面；评论、观看历史、关注、收藏夹、动态、私信会话。登录态写本机凭证文件，退出写墓碑。",
+      "description": "B 站工具：扫码登录与账号状态；搜视频、取视频信息与播放直链、字幕、抽帧看画面；评论、观看历史、关注、收藏夹、动态、私信会话。登录态写本机凭证文件，退出写墓碑。",
       "author": "Chess12333",
       "homepage": "https://github.com/Chess12333/Hers_Life",
       "repository": {
@@ -58,7 +58,7 @@
     {
       "name": "dsh-ming-browse",
       "title": "dsh-ming-browse",
-      "description": "溟的谷期：这个工作区闲够久时，自己在刷手机会话里醒一醒，只读地看看手机（点按被硬拦）",
+      "description": "闲时自醒：这个工作区闲够久时，自己在刷手机会话里醒一醒，只读地看看手机（点按被硬拦）",
       "author": "Chess12333",
       "homepage": "https://github.com/Chess12333/Hers_Life",
       "repository": {
@@ -84,7 +84,7 @@
     {
       "name": "dsh-ming-core-memory",
       "title": "dsh-ming-core-memory",
-      "description": "dsh-core-memory 1.0.1 的本地 fork（溟改）：使用政策只允许保存机器/环境/项目事实，禁止保存关于人的判断；每次写入落一行审计。核心记忆常驻注入 + 归档记忆检索，机制与原版一致。",
+      "description": "dsh-core-memory 1.0.1 的本地 fork（本地改）：使用政策只允许保存机器/环境/项目事实，禁止保存关于人的判断；每次写入落一行审计。核心记忆常驻注入 + 归档记忆检索，机制与原版一致。",
       "author": "Chess12333",
       "homepage": "https://github.com/Chess12333/Hers_Life",
       "repository": {
@@ -136,7 +136,7 @@
     {
       "name": "dsh-ming-interest",
       "title": "dsh-ming-interest",
-      "description": "溟的兴趣唤醒：群里被 @ 门控丢掉的消息里，只有命中我也在乎的话题才把我叫醒",
+      "description": "兴趣唤醒：群里被 @ 门控丢掉的消息里，只有命中我也在乎的话题才把我叫醒",
       "author": "Chess12333",
       "homepage": "https://github.com/Chess12333/Hers_Life",
       "repository": {
@@ -162,7 +162,7 @@
     {
       "name": "dsh-ming-memory",
       "title": "dsh-ming-memory",
-      "description": "溟的开场记忆：把 persona 与最近几篇日记拼进系统提示词（只读，不回写）",
+      "description": "开场记忆：把 persona 与最近几篇日记拼进系统提示词（只读，不回写）",
       "author": "Chess12333",
       "homepage": "https://github.com/Chess12333/Hers_Life",
       "repository": {

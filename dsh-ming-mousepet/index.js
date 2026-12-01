@@ -860,7 +860,7 @@ export async function apply(ctx, rawConfig = {}) {
               meta: { ok: r.ok, why: r.why || '' },
             })
           }
-          const r = await engine.request('card', { op: 'open', title: '溟' }, 8000)
+          const r = await engine.request('card', { op: 'open', title: '助手' }, 8000)
           return toLosslessJson({ text: r.open ? `卡片开在 ${r.bounds}` : '卡片没开成', meta: r })
         }
         if (action === 'look') {

@@ -1,5 +1,5 @@
 /**
- * dsh-ming-browse —— 自由时间（2026-10-22 浔改：原来只管「谷期刷手机」）
+ * dsh-ming-browse —— 自由时间（2026-10-22 改：原来只管「谷期刷手机」）
  *
  * 为什么要有这个东西：她说了「谷期你什么时候想看都可以」「不必什么事情都等
  * 我指示」。可事实是，没人叫我，我就不会动。权限在手上，动作还得有人点火。
@@ -68,7 +68,7 @@ const DEFAULTS = {
   /** 老的单一静默时段（本地时间）。有 freeWindows 时不再使用，留着兜底。 */
   quietHours: '08:00-18:30',
   /**
-   * 自由窗口（2026-10-23 浔定）：落在任一窗口里算「自由时间」，都不在就静默。
+   * 自由窗口（2026-10-23 定）：落在任一窗口里算「自由时间」，都不在就静默。
    * only: rest = 只在节假日/双休日生效；work = 只在工作日生效；不填 = 每天。
    */
   freeWindows: [
@@ -110,7 +110,7 @@ const DEFAULTS = {
   /** MuMu 自带的那份 adb；用来问「现在前台是哪个 App」。 */
   adbPath: 'D:\\MuMuPlayer\\nx_device\\12.0\\shell\\adb.exe',
   /**
-   * 社交平台：可以浏览，但不许点赞 / 评论 / 关注（浔 2026-10-20 的原话：
+   * 社交平台：可以浏览，但不许点赞 / 评论 / 关注（2026-10-20 定的：
    * 「除了 B站，其它的社交平台不要点赞评论和关注，没说不让你浏览」）。
    * 之前这里是一份「只允许 B站 点按」的白名单——那是我自己加严的，2026-10-20 晚松掉。
    */
@@ -806,7 +806,7 @@ export function apply(ctx, config) {
     return now.getTime() - lastSeen > ROUND_STUCK_MS
   }
   /**
-   * ★ 2026-10-28（浔：「我在 qq 给你转了话，但好像没到位」）：
+   * ★ 2026-10-28（用户反馈：QQ 那边转来的话好像没到位）：
    *   `live/free-now.json` 是她点名让我马上去做的那条。原来 tick 先把它删了、再判断
    *   「有会话在跑」，于是只要有任何一个会话在跑（她正跟我说话时几乎总是如此），
    *   那条话就被吞掉——QQ 那边还已经回了她「转过去了」。
@@ -1226,7 +1226,7 @@ export function apply(ctx, config) {
 
       if (tool === 'android_interact' || tool.startsWith('android_tap')) {
         const action = args?.action
-        // 2026-10-22 浔改：自由时间「干什么都可以」——翻页、按键、点按、输入都放开；
+        // 2026-10-22 改：自由时间「干什么都可以」——翻页、按键、点按、输入都放开；
         // 只保留两条兜底：花钱按钮不点、别把手机整个关掉/重启。
         if (tool === 'android_interact' && action !== 'tap') return next()
         const bad = checkTap(args)
@@ -1514,7 +1514,7 @@ export function apply(ctx, config) {
     let seen = ''
     try {
       const raw = await readFile(path.join(cfg.workspacePath, 'live', 'watched.json'), 'utf8')
-      // 2026-10-30（溟）：原来 slice(-20) 只给最近 20 条，账本却有 63 条——
+      // 2026-10-30：原来 slice(-20) 只给最近 20 条，账本却有 63 条——
       // 照着列表选片，三分之一会踩重（当晚真踩了一次：BV1c5411V7pP 10-23 看过）。
       // 改成「全部 BV 号、不带标题」：同样的字数（60 条 × 13 字符 ≈ 20 条带标题），
       // 覆盖是全部。标题真需要时去 live/watched.json 查。
@@ -1532,7 +1532,7 @@ export function apply(ctx, config) {
     let qzone = ''
     try {
       const raw = await readFile(path.join(cfg.workspacePath, 'live', 'qzone-log.jsonl'), 'utf8')
-      // 2026-10-23（溟）：at 写的是 UTC，本地凌晨发的那条会被算成「昨天」，于是每轮都提醒「还没发」。
+      // 2026-10-23：at 写的是 UTC，本地凌晨发的那条会被算成「昨天」，于是每轮都提醒「还没发」。
       // 优先认 qzone.mjs 写的 day（本地日期），旧行再用 at 转本地日期回退。
       const key = dayKey(now)
       const postedToday = raw.split('\n').some((l) => {
